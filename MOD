@@ -1,0 +1,502 @@
+local CoreGui = game:GetService("CoreGui")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Lighting = game:GetService("Lighting")
+local VirtualUser = game:GetService("VirtualUser")
+
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+-- Prevent duplicate opening
+if CoreGui:FindFirstChild("ModV189Full") then
+    CoreGui.ModV189Full:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "ModV189Full"
+ScreenGui.Parent = CoreGui
+
+-- Variables to store current window size
+local currentWidth, currentHeight = 390, 380
+
+-- Main Window
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, currentWidth, 0, currentHeight)
+MainFrame.Position = UDim2.new(0.5, -195, 0.5, -190)
+MainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+MainFrame.BorderColor3 = Color3.fromRGB(107, 17, 181)
+MainFrame.BorderSizePixel = 2
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+-- Resize Handle at bottom-right corner
+local ResizeHandle = Instance.new("TextButton")
+ResizeHandle.Size = UDim2.new(0, 18, 0, 18)
+ResizeHandle.Position = UDim2.new(1, -18, 1, -18)
+ResizeHandle.BackgroundColor3 = Color3.fromRGB(107, 17, 181)
+ResizeHandle.BorderSizePixel = 0
+ResizeHandle.Text = "↘"
+ResizeHandle.TextColor3 = Color3.fromRGB(255, 215, 0)
+ResizeHandle.TextSize = 12
+ResizeHandle.Font = Enum.Font.SourceSansBold
+ResizeHandle.Parent = MainFrame
+
+-- Floating Button (Draggable)
+local FloatBtn = Instance.new("TextButton")
+FloatBtn.Size = UDim2.new(0, 55, 0, 55)
+FloatBtn.Position = UDim2.new(0, 30, 0.5, -27)
+FloatBtn.BackgroundColor3 = Color3.fromRGB(107, 17, 181)
+FloatBtn.BorderColor3 = Color3.fromRGB(255, 215, 0)
+FloatBtn.BorderSizePixel = 2
+FloatBtn.Text = "MOD"
+FloatBtn.TextColor3 = Color3.fromRGB(255, 215, 0)
+FloatBtn.TextSize = 12
+FloatBtn.Font = Enum.Font.SourceSansBold
+FloatBtn.Visible = false
+FloatBtn.Parent = ScreenGui
+
+local FloatCorner = Instance.new("UICorner")
+FloatCorner.CornerRadius = UDim.new(1, 0)
+FloatCorner.Parent = FloatBtn
+
+-- Function to make a GUI draggable
+local function makeDraggable(gui)
+    local dragging, dragInput, dragStart, startPos
+    gui.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = gui.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+    gui.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            gui.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+
+makeDraggable(FloatBtn)
+
+-- Function to toggle main menu visibility
+local function toggleMenu(show)
+    MainFrame.Visible = show
+    FloatBtn.Visible = not show
+end
+
+FloatBtn.MouseButton1Click:Connect(function()
+    toggleMenu(true)
+end)
+
+-- Header
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 45)
+Header.BackgroundColor3 = Color3.fromRGB(107, 17, 181)
+Header.BorderSizePixel = 0
+Header.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -45, 0, 22)
+Title.Position = UDim2.new(0, 10, 0, 4)
+Title.BackgroundTransparency = 1
+Title.Text = "MOD V1.89 (18 FUNCTIONS)"
+Title.TextColor3 = Color3.fromRGB(255, 215, 0)
+Title.TextSize = 14
+Title.Font = Enum.Font.SourceSansBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Header
+
+local Subtitle = Instance.new("TextLabel")
+Subtitle.Size = UDim2.new(1, -45, 0, 15)
+Subtitle.Position = UDim2.new(0, 10, 0, 26)
+Subtitle.BackgroundTransparency = 1
+Subtitle.Text = "DELTA EXECUTOR"
+Subtitle.TextColor3 = Color3.fromRGB(144, 238, 144)
+Subtitle.TextSize = 9
+Subtitle.Font = Enum.Font.SourceSansBold
+Subtitle.TextXAlignment = Enum.TextXAlignment.Left
+Subtitle.Parent = Header
+
+-- Square Close Button at top-right
+local SquareCloseBtn = Instance.new("TextButton")
+SquareCloseBtn.Size = UDim2.new(0, 30, 0, 30)
+SquareCloseBtn.Position = UDim2.new(1, -35, 0.5, -15)
+SquareCloseBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
+SquareCloseBtn.BorderSizePixel = 0
+SquareCloseBtn.Text = "X"
+SquareCloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+SquareCloseBtn.TextSize = 14
+SquareCloseBtn.Font = Enum.Font.SourceSansBold
+SquareCloseBtn.Parent = Header
+
+local SquareCorner = Instance.new("UICorner")
+SquareCorner.CornerRadius = UDim.new(0, 6)
+SquareCorner.Parent = SquareCloseBtn
+
+SquareCloseBtn.MouseButton1Click:Connect(function()
+    toggleMenu(false)
+end)
+
+-- ScrollingFrame for functions list (18 items total)
+local ScrollFrame = Instance.new("ScrollingFrame")
+ScrollFrame.Size = UDim2.new(1, 0, 0, currentHeight - 100)
+ScrollFrame.Position = UDim2.new(0, 0, 0, 45)
+ScrollFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+ScrollFrame.BorderSizePixel = 0
+ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 18 * 36)
+ScrollFrame.ScrollBarThickness = 6
+ScrollFrame.Parent = MainFrame
+
+-- Footer
+local Footer = Instance.new("Frame")
+Footer.Size = UDim2.new(1, 0, 0, 55)
+Footer.Position = UDim2.new(0, 0, 0, currentHeight - 55)
+Footer.BackgroundColor3 = Color3.fromRGB(107, 17, 181)
+Footer.BorderSizePixel = 0
+Footer.Parent = MainFrame
+
+local DeleteBtn = Instance.new("TextButton")
+DeleteBtn.Size = UDim2.new(0.5, 0, 1, 0)
+DeleteBtn.BackgroundTransparency = 1
+DeleteBtn.Text = "DELETE"
+DeleteBtn.TextColor3 = Color3.fromRGB(255, 215, 0)
+DeleteBtn.TextSize = 11
+DeleteBtn.Font = Enum.Font.SourceSansBold
+DeleteBtn.Parent = Footer
+
+-- Toggle Open/Close Button for menu content
+local ToggleOpenCloseBtn = Instance.new("TextButton")
+ToggleOpenCloseBtn.Size = UDim2.new(0.5, 0, 1, 0)
+ToggleOpenCloseBtn.Position = UDim2.new(0.5, 0, 0, 0)
+ToggleOpenCloseBtn.BackgroundTransparency = 1
+ToggleOpenCloseBtn.Text = "CLOSE"
+ToggleOpenCloseBtn.TextColor3 = Color3.fromRGB(255, 215, 0)
+ToggleOpenCloseBtn.TextSize = 11
+ToggleOpenCloseBtn.Font = Enum.Font.SourceSansBold
+ToggleOpenCloseBtn.Parent = Footer
+
+-- Resizing Logic
+local resizing = false
+local resizeInput, resizeStart, startSize
+
+ResizeHandle.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        resizing = true
+        resizeStart = input.Position
+        startSize = MainFrame.AbsoluteSize
+        resizeInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if resizing and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - resizeStart
+        currentWidth = math.clamp(startSize.X + delta.X, 300, 600)
+        currentHeight = math.clamp(startSize.Y + delta.Y, 250, 600)
+        
+        MainFrame.Size = UDim2.new(0, currentWidth, 0, currentHeight)
+        ScrollFrame.Size = UDim2.new(1, 0, 0, currentHeight - 100)
+        Footer.Position = UDim2.new(0, 0, 0, currentHeight - 55)
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input == resizeInput then
+        resizing = false
+    end
+end)
+
+-- States variables for 18 functions
+local states = {
+    swimFly = false, noclip = false, speed = false, superJump = false, infJump = false,
+    fullbright = false, removeFog = false, godmode = false, spinbot = false, esp = false,
+    freeFly = false, wideFOV = false, nightVision = false, invisibility = false,
+    lowGravity = false, antiAfk = false
+}
+
+local espHighlights = {}
+
+-- True Camera-Relative Fly function
+local function startFly()
+    local char = LocalPlayer.Character
+    if not char then return end
+    local rootPart = char:FindFirstChild("HumanoidRootPart")
+    local humanoid = char:FindFirstChild("Humanoid")
+    if not rootPart or not humanoid then return end
+
+    humanoid.PlatformStand = true
+
+    if not rootPart:FindFirstChild("ModFlyVel") then
+        local bv = Instance.new("BodyVelocity")
+        bv.Name = "ModFlyVel"
+        bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        bv.Velocity = Vector3.new(0, 0, 0)
+        bv.Parent = rootPart
+    end
+
+    if not rootPart:FindFirstChild("ModFlyGyro") then
+        local bg = Instance.new("BodyGyro")
+        bg.Name = "ModFlyGyro"
+        bg.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+        bg.CFrame = rootPart.CFrame
+        bg.Parent = rootPart
+    end
+end
+
+local function stopFly()
+    local char = LocalPlayer.Character
+    if not char then return end
+    local rootPart = char:FindFirstChild("HumanoidRootPart")
+    local humanoid = char:FindFirstChild("Humanoid")
+    if humanoid then
+        humanoid.PlatformStand = false
+    end
+    if rootPart then
+        if rootPart:FindFirstChild("ModFlyVel") then rootPart.ModFlyVel:Destroy() end
+        if rootPart:FindFirstChild("ModFlyGyro") then rootPart.ModFlyGyro:Destroy() end
+    end
+end
+
+-- Create toggle item function
+local function createToggleItem(name, index, callback)
+    local yPos = (index - 1) * 36
+    local item = Instance.new("TextButton")
+    item.Size = UDim2.new(1, -6, 0, 34)
+    item.Position = UDim2.new(0, 3, 0, yPos)
+    item.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    item.BorderColor3 = Color3.fromRGB(35, 35, 35)
+    item.Text = ""
+    item.Parent = ScrollFrame
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0.8, 0, 1, 0)
+    label.Position = UDim2.new(0, 10, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = name
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.TextSize = 11
+    label.Font = Enum.Font.SourceSansBold
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = item
+
+    local toggle = Instance.new("Frame")
+    toggle.Size = UDim2.new(0, 18, 0, 18)
+    toggle.Position = UDim2.new(1, -28, 0.5, -9)
+    toggle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    toggle.BorderSizePixel = 0
+    toggle.Parent = item
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(1, 0)
+    corner.Parent = toggle
+
+    local enabled = false
+    item.MouseButton1Click:Connect(function()
+        enabled = not enabled
+        if enabled then
+            toggle.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+        else
+            toggle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        end
+        if callback then
+            callback(enabled)
+        end
+    end)
+end
+
+-- Create all 18 functions
+createToggleItem("1. Swim Fly", 1, function(state) states.swimFly = state end)
+createToggleItem("2. Noclip", 2, function(state) states.noclip = state end)
+createToggleItem("3. Speed Boost (x3)", 3, function(state) 
+    states.speed = state 
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then char.Humanoid.WalkSpeed = state and 50 or 16 end
+end)
+createToggleItem("4. Super Jump", 4, function(state) 
+    states.superJump = state 
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then char.Humanoid.JumpPower = state and 120 or 50 end
+end)
+createToggleItem("5. Infinite Jump", 5, function(state) states.infJump = state end)
+createToggleItem("6. Fullbright", 6, function(state) 
+    states.fullbright = state 
+    if state then Lighting.Brightness = 2; Lighting.ClockTime = 14; Lighting.GlobalShadows = false
+    else Lighting.Brightness = 1; Lighting.GlobalShadows = true end
+end)
+createToggleItem("7. Remove Fog", 7, function(state) 
+    if state then Lighting.FogEnd = 999999 else Lighting.FogEnd = 1000 end
+end)
+createToggleItem("8. Godmode (Local)", 8, function(state) states.godmode = state end)
+createToggleItem("9. Spinbot", 9, function(state) states.spinbot = state end)
+createToggleItem("10. ESP Players", 10, function(state)
+    states.esp = state
+    if not state then
+        for _, hl in pairs(espHighlights) do if hl then hl:Destroy() end end
+        espHighlights = {}
+    end
+end)
+createToggleItem("11. Free Fly", 11, function(state) 
+    states.freeFly = state 
+    if not state then stopFly() end
+end)
+createToggleItem("12. Wide FOV", 12, function(state)
+    states.wideFOV = state
+    Camera.FieldOfView = state and 115 or 70
+end)
+createToggleItem("13. Teleport Up", 13, function(state)
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("HumanoidRootPart") then
+        char.HumanoidRootPart.CFrame = char.HumanoidRootPart.CFrame + Vector3.new(0, 30, 0)
+    end
+end)
+createToggleItem("14. Night Vision", 14, function(state)
+    states.nightVision = state
+    Lighting.Ambient = state and Color3.fromRGB(150, 150, 150) or Color3.fromRGB(0, 0, 0)
+end)
+createToggleItem("15. Invisibility", 15, function(state)
+    states.invisibility = state
+    local char = LocalPlayer.Character
+    if char then
+        for _, p in ipairs(char:GetDescendants()) do
+            if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then p.Transparency = state and 0.85 or 0 end
+        end
+    end
+end)
+createToggleItem("16. Low Gravity", 16, function(state) states.lowGravity = state end)
+createToggleItem("17. Anti-AFK", 17, function(state) states.antiAfk = state end)
+createToggleItem("18. Reset Character", 18, function(state)
+    local char = LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then char.Humanoid.Health = 0 end
+end)
+
+-- Background loop for execution logic
+RunService.RenderStepped:Connect(function()
+    local char = LocalPlayer.Character
+    if not char then return end
+    local humanoid = char:FindFirstChild("Humanoid")
+    local rootPart = char:FindFirstChild("HumanoidRootPart")
+
+    if states.swimFly and humanoid then
+        pcall(function() humanoid:ChangeState(Enum.HumanoidStateType.Swimming) end)
+    end
+
+    if states.noclip or states.freeFly then
+        for _, part in ipairs(char:GetDescendants()) do
+            if part:IsA("BasePart") then part.CanCollide = false end
+        end
+    end
+
+    if states.lowGravity then workspace.Gravity = 30 else workspace.Gravity = 196.2 end
+
+    if states.antiAfk then
+        VirtualUser:CaptureController()
+        VirtualUser:ClickButton2(Vector2.new())
+    end
+
+    if states.godmode and humanoid then
+        humanoid.Health = humanoid.MaxHealth
+    end
+
+    if states.spinbot and rootPart then
+        rootPart.CFrame = rootPart.CFrame * CFrame.Angles(0, math.rad(30), 0)
+    end
+
+    if states.freeFly and rootPart then
+        if not rootPart:FindFirstChild("ModFlyVel") then
+            startFly()
+        end
+
+        local cam = Camera.CFrame
+        local speed = 65
+        local velocity = Vector3.new(0, 0, 0)
+
+        local success, ControlModule = pcall(function()
+            return require(LocalPlayer.PlayerScripts:FindFirstChild("PlayerModule"):FindFirstChild("ControlModule"))
+        end)
+        local moveVec = success and ControlModule:GetMoveVector() or Vector3.new(0, 0, 0)
+
+        if moveVec.Magnitude > 0 then
+            velocity = (cam.LookVector * -moveVec.Z + cam.RightVector * moveVec.X) * speed
+        else
+            local moveDir = Vector3.new(0, 0, 0)
+            if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + cam.LookVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - cam.LookVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - cam.RightVector end
+            if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + cam.RightVector end
+            
+            if moveDir.Magnitude > 0 then
+                velocity = moveDir.Unit * speed
+            else
+                velocity = Vector3.new(0, 0.05, 0)
+            end
+        end
+
+        if rootPart:FindFirstChild("ModFlyVel") then
+            rootPart.ModFlyVel.Velocity = velocity
+        end
+        if rootPart:FindFirstChild("ModFlyGyro") then
+            rootPart.ModFlyGyro.CFrame = cam
+        end
+    end
+
+    if states.esp then
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and p.Character and not p.Character:FindFirstChild("MegaESP") then
+                local hl = Instance.new("Highlight")
+                hl.Name = "MegaESP"
+                hl.FillColor = Color3.fromRGB(255, 0, 0)
+                hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+                hl.Parent = p.Character
+                table.insert(espHighlights, hl)
+            end
+        end
+    end
+end)
+
+UserInputService.JumpRequest:Connect(function()
+    if states.infJump then
+        local char = LocalPlayer.Character
+        if char and char:FindFirstChild("Humanoid") then
+            char.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end
+end)
+
+-- Delete script button
+DeleteBtn.MouseButton1Click:Connect(function()
+    stopFly()
+    ScreenGui:Destroy()
+end)
+
+-- Toggle Open/Close menu content system
+local isMenuClosed = false
+ToggleOpenCloseBtn.MouseButton1Click:Connect(function()
+    isMenuClosed = not isMenuClosed
+    if isMenuClosed then
+        MainFrame.Size = UDim2.new(0, currentWidth, 0, 45)
+        ScrollFrame.Visible = false
+        ResizeHandle.Visible = false
+        Footer.Position = UDim2.new(0, 0, 0, 45)
+        ToggleOpenCloseBtn.Text = "OPEN"
+    else
+        MainFrame.Size = UDim2.new(0, currentWidth, 0, currentHeight)
+        ScrollFrame.Size = UDim2.new(1, 0, 0, currentHeight - 100)
+        ScrollFrame.Visible = true
+        ResizeHandle.Visible = true
+        Footer.Position = UDim2.new(0, 0, 0, currentHeight - 55)
+        ToggleOpenCloseBtn.Text = "CLOSE"
+    end
+end)
